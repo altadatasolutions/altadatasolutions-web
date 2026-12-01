@@ -272,6 +272,15 @@
     .lang-switch { margin-right: var(--s-2); }
     .nav__actions .btn { padding-inline: var(--s-4); }
   }
+  /* ejemplos de aplicaciones: selector Earth Live / INVENSYS */
+  .app-ex { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .app-ex__btn { font: 500 14px/1 var(--font-text); color: inherit; background: transparent; border: 1px solid color-mix(in srgb, currentColor 22%, transparent); border-radius: 999px; padding: 8px 14px; min-height: 36px; cursor: pointer; transition: background-color 160ms ease, border-color 160ms ease, transform 160ms cubic-bezier(.23,1,.32,1); }
+  .app-ex__btn:active { transform: scale(.97); }
+  .app-ex__btn[aria-pressed="true"] { background: color-mix(in srgb, currentColor 10%, transparent); border-color: color-mix(in srgb, currentColor 45%, transparent); }
+  @media (hover: hover) and (pointer: fine) { .app-ex__btn:hover { border-color: color-mix(in srgb, currentColor 45%, transparent); } }
+  .app-ex__btn:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+  .app-mock[hidden], .app-ex [hidden] { display: none !important; }
+  .app-mock__bar span { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   footer.closing { height: auto; min-height: 0; }
   footer.closing .closing__cta { padding-bottom: var(--s-8); }
   #empresas .rows { margin-top: var(--s-6); }
@@ -486,11 +495,19 @@
         <article class="card card--row card--open span-6">
           <h3>Custom web applications</h3>
           <p>We build web applications tailored to your business that adapt to computers, tablets and phones.</p>
-          <p><a class="link" href="https://earth-live-phi.vercel.app/" target="_blank" rel="noopener">See an example: Earth Live</a></p>
+          <p class="app-ex" data-app-ex>See an example:
+            <button type="button" class="app-ex__btn" data-ex="earth" aria-pressed="true">Earth Live</button>
+            <button type="button" class="app-ex__btn" data-ex="invensys" aria-pressed="false">INVENSYS</button>
+            <a class="link" data-ex-only="earth" href="https://earth-live-phi.vercel.app/" target="_blank" rel="noopener">Open Earth Live</a>
+          </p>
           <div class="panel" data-fx="painterly-landscape" data-fx-seed="74" data-fx-params='{"drift":0}'>
-            <div class="app-mock" role="img" aria-label="Earth Live, a web app with a 3D globe of natural events, on a computer and a phone">
+            <div class="app-mock" data-ex="earth" role="img" aria-label="Earth Live, a web app with a 3D globe of natural events, on a computer and a phone">
               <div class="app-mock__desk"><div class="app-mock__bar"><i></i><i></i><i></i><span>earth-live-phi.vercel.app</span></div><img class="app-mock__shot" src="img/apps/earth-live.jpg" alt="Screenshot of Earth Live: a 3D globe with live earthquakes, wildfires and storms" width="1200" height="575" loading="lazy"></div>
               <div class="app-mock__phone"><img class="app-mock__shot" src="img/apps/earth-live-globo.jpg" alt="" width="420" height="401" loading="lazy"><span>Earth Live</span></div>
+            </div>
+            <div class="app-mock" data-ex="invensys" role="img" aria-label="INVENSYS, an inventory, invoicing and expenses system, on a computer and a phone" hidden>
+              <div class="app-mock__desk"><div class="app-mock__bar"><i></i><i></i><i></i><span>INVENSYS · Inventory and invoicing</span></div><img class="app-mock__shot" src="img/apps/invensys.jpg" alt="Screenshot of the INVENSYS dashboard with sales, profit, receivables, activity charts and recent invoices; the amounts are blurred" width="1200" height="573" loading="lazy"></div>
+              <div class="app-mock__phone"><img class="app-mock__shot" src="img/apps/invensys-movil.jpg" alt="" width="420" height="393" loading="lazy"><span>INVENSYS</span></div>
             </div>
           </div>
         </article>
@@ -882,6 +899,21 @@ for (const root of document.querySelectorAll('[data-logo-loader]')) {
   };
   new MutationObserver(fit).observe(pc, { attributes: true, attributeFilter: ['class'] });
   addEventListener('resize', fit); addEventListener('load', fit); fit();
+})();
+</script>
+<script>
+/* Aplicaciones a la medida: alterna los ejemplos Earth Live / INVENSYS */
+(() => {
+  document.querySelectorAll('[data-app-ex]').forEach((bar) => {
+    const card = bar.closest('article'); if (!card) return;
+    const btns = [...bar.querySelectorAll('.app-ex__btn')];
+    const show = (id) => {
+      btns.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.ex === id)));
+      card.querySelectorAll('.app-mock[data-ex]').forEach((m) => { m.hidden = m.dataset.ex !== id; });
+      bar.querySelectorAll('[data-ex-only]').forEach((l) => { l.hidden = l.dataset.exOnly !== id; });
+    };
+    btns.forEach((b) => b.addEventListener('click', () => show(b.dataset.ex)));
+  });
 })();
 </script>
 </body>
