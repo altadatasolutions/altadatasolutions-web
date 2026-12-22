@@ -281,6 +281,10 @@
   .app-ex__btn:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
   .app-mock[hidden], .app-ex [hidden] { display: none !important; }
   .app-mock__bar span { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  /* hero: nieve en canvas detrás del texto (120 copos, 3 tamaños, siguen el cursor) */
+  main > section.hero { position: relative; isolation: isolate; }
+  .hero-snow { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; display: block; }
+  main > section.hero > .wrap { position: relative; z-index: 1; }
   footer.closing { height: auto; min-height: 0; }
   footer.closing .closing__cta { padding-bottom: var(--s-8); }
   #empresas .rows { margin-top: var(--s-6); }
@@ -920,6 +924,77 @@ for (const root of document.querySelectorAll('[data-logo-loader]')) {
     };
     btns.forEach((b) => b.addEventListener('click', () => show(b.dataset.ex)));
   });
+})();
+</script>
+<script>
+/* Hero: nieve en canvas. 120 copos en 3 tamaños con velocidades distintas; el viento sigue al cursor
+   y los copos cercanos se dejan atraer por él. Se pausa fuera de pantalla y respeta "reducir movimiento". */
+(() => {
+  const hero = document.querySelector('main > section.hero'); if (!hero) return;
+  const cv = document.createElement('canvas'); cv.className = 'hero-snow'; cv.setAttribute('aria-hidden', 'true');
+  hero.prepend(cv);
+  const ctx = cv.getContext('2d'); if (!ctx) return;
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const SIZES = [ { r: 1.3, v: [22, 38], a: .55, n: 40 }, { r: 2.3, v: [38, 60], a: .7, n: 40 }, { r: 3.6, v: [60, 90], a: .85, n: 40 } ];
+  let W = 0, H = 0, dpr = 1, flakes = [], wind = 0, mouse = null, running = false, last = 0, visible = true;
+  const rnd = (a, b) => a + Math.random() * (b - a);
+  function size() {
+    const r = hero.getBoundingClientRect(); dpr = Math.min(2, devicePixelRatio || 1);
+    W = r.width; H = r.height; cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  function make(y) {
+    flakes = [];
+    SIZES.forEach((s, k) => { for (let i = 0; i < s.n; i++) flakes.push({ k, x: rnd(0, W), y: y ?? rnd(-H, H), vx: 0, vy: rnd(s.v[0], s.v[1]), ph: rnd(0, 6.28), sw: rnd(.6, 1.4) }); });
+  }
+  function colour(k) {
+    const dark = document.documentElement.dataset.theme === 'dark';
+    const a = SIZES[k].a;
+    return dark ? `rgba(255,248,240,${a * .8})` : (k === 2 ? `rgba(217,95,16,${a * .45})` : `rgba(120,86,66,${a * .4})`);
+  }
+  function draw() {
+    ctx.clearRect(0, 0, W, H);
+    for (let k = 0; k < 3; k++) {
+      ctx.fillStyle = colour(k); ctx.beginPath();
+      for (const f of flakes) if (f.k === k) { ctx.moveTo(f.x + SIZES[k].r, f.y); ctx.arc(f.x, f.y, SIZES[k].r, 0, 6.2832); }
+      ctx.fill();
+    }
+  }
+  function step(t) {
+    if (!running) return;
+    const dt = Math.min(.05, (t - (last || t)) / 1000); last = t;
+    // el viento se inclina hacia donde está el cursor, y vuelve a calma cuando sale del hero
+    const target = mouse ? ((mouse.x / W) - .5) * 90 : 0;
+    wind += (target - wind) * Math.min(1, dt * 2.5);
+    for (const f of flakes) {
+      const s = SIZES[f.k], depth = (f.k + 1) / 3;
+      f.ph += dt * f.sw;
+      let ax = wind * depth - f.vx * 1.6, ay = 0;
+      if (mouse) {
+        const dx = mouse.x - f.x, dy = mouse.y - f.y, d = Math.hypot(dx, dy), R = 190;
+        if (d < R && d > .5) { const g = (1 - d / R) * 260 * depth; ax += dx / d * g; ay += dy / d * g * .6; }
+      }
+      f.vx += ax * dt;
+      f.x += (f.vx + Math.sin(f.ph) * 14 * depth) * dt;
+      f.y += (f.vy + ay * dt * 8) * dt;
+      if (f.y > H + 6) { f.y = -6; f.x = rnd(0, W); f.vx = 0; }
+      if (f.x > W + 6) f.x = -6; else if (f.x < -6) f.x = W + 6;
+    }
+    draw();
+    requestAnimationFrame(step);
+  }
+  function play() { if (reduce || running || !visible || document.hidden) return; running = true; last = 0; requestAnimationFrame(step); }
+  function pause() { running = false; }
+  size(); make();
+  if (reduce) { draw(); }
+  new ResizeObserver(() => { const w = W, h = H; size(); if (w && h) flakes.forEach(f => { f.x *= W / w; f.y *= H / h; }); else make(); draw(); }).observe(hero);
+  new IntersectionObserver(([e]) => { visible = e.isIntersecting; visible ? play() : pause(); }).observe(hero);
+  document.addEventListener('visibilitychange', () => document.hidden ? pause() : play());
+  const at = (e) => { const r = cv.getBoundingClientRect(); mouse = { x: e.clientX - r.left, y: e.clientY - r.top }; };
+  hero.addEventListener('pointermove', at, { passive: true });
+  hero.addEventListener('pointerdown', at, { passive: true });
+  hero.addEventListener('pointerleave', () => { mouse = null; });
+  new MutationObserver(() => { if (!running) draw(); }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+  play();
 })();
 </script>
 </body>
