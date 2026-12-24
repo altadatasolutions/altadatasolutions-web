@@ -21,6 +21,14 @@
   background: linear-gradient(160deg, #222 0%, #151515 60%, #1b1b1b 100%); border: 1px solid #2c2c2c; box-shadow: 0 30px 60px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.04); }
 .ly-face::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(115deg, transparent 30%, rgba(255,255,255,.06) 45%, transparent 60%); }
 .ly-back { transform: rotateY(180deg); }
+.ly-inner { -webkit-transform-style: preserve-3d; }
+.ly-front { transform: translateZ(1px); }
+/* Safari y algunos navegadores ignoran backface-visibility cuando la cara tiene hijos con z-index o imágenes:
+   además se oculta la cara que queda atrás justo a mitad del giro */
+.ly-front, .ly-back { transition: visibility 0s linear 300ms; }
+.ly-back { visibility: hidden; }
+.ly-card.is-flipped .ly-front { visibility: hidden; }
+.ly-card.is-flipped .ly-back { visibility: visible; }
 .ly-slot { position: absolute; top: 12px; left: 50%; width: 74px; height: 9px; margin-left: -37px; border-radius: 6px; background: #0b0b0b; box-shadow: inset 0 1px 2px rgba(0,0,0,.8); z-index: 3; }
 .ly-head { position: relative; height: 112px; padding: 34px 20px 0; display: flex; justify-content: space-between; align-items: flex-start;
   background: repeating-linear-gradient(135deg, rgba(255,255,255,.07) 0 6px, transparent 6px 14px), linear-gradient(120deg, var(--ly-orange) 0%, var(--ly-orange-2) 100%);
