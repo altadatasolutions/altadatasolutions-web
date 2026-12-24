@@ -1,0 +1,51 @@
+/* Credencial con lanyard: tarjeta colgante con física, arrastrable y de dos caras.
+   Marcado: <div class="lanyard" data-lanyard> … <div class="ly-card"> … </div></div> */
+@font-face { font-family: "Geist Mono"; src: url(../../fonts/geist-mono-latin-500-normal.woff2) format("woff2"); font-weight: 500; font-display: swap; }
+.lanyard { --ly-orange: #f26a1b; --ly-orange-2: #d9520c; --ly-ink: #f4efe9; --ly-muted: #a59d96;
+  position: relative; width: 100%; height: 600px; touch-action: pan-y; overflow: visible; }
+.lanyard--full { position: fixed; inset: 0; height: auto; touch-action: none; }
+.ly-rail { position: absolute; left: 0; right: 0; top: 0; height: 8px; border-radius: 4px; background: linear-gradient(#4a4440, #241f1c); box-shadow: 0 2px 6px rgba(0,0,0,.35); }
+.lanyard--full .ly-rail { top: 34px; background: linear-gradient(#3a3a3a, #1c1c1c); }
+.ly-strap { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
+.ly-band { fill: none; stroke: var(--ly-orange); stroke-width: 26; stroke-linejoin: round; }
+.ly-edge { fill: none; stroke: rgba(0,0,0,.18); stroke-width: 26; stroke-dasharray: 1 5; }
+.ly-text { font: 500 11px "Geist Mono", ui-monospace, monospace; letter-spacing: .32em; fill: #2a1306; }
+.ly-ring { position: absolute; left: 0; top: 0; width: 22px; height: 22px; border-radius: 50%; border: 3px solid #b9b9b9; transform: translate(-50%, -50%); box-shadow: 0 1px 3px rgba(0,0,0,.5); pointer-events: none; }
+
+.ly-card { position: absolute; left: 0; top: 0; width: 300px; height: 440px; perspective: 1400px; cursor: grab; user-select: none; -webkit-user-select: none; touch-action: none;
+  font-family: Geist, system-ui, sans-serif; color: var(--ly-ink); }
+.ly-card.is-drag { cursor: grabbing; }
+.ly-inner { position: relative; width: 100%; height: 100%; transform-style: preserve-3d; transition: transform 650ms cubic-bezier(.23,1,.32,1); }
+.ly-card.is-flipped .ly-inner { transform: rotateY(180deg); }
+.ly-face { position: absolute; inset: 0; border-radius: 22px; overflow: hidden; backface-visibility: hidden; -webkit-backface-visibility: hidden;
+  background: linear-gradient(160deg, #222 0%, #151515 60%, #1b1b1b 100%); border: 1px solid #2c2c2c; box-shadow: 0 30px 60px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.04); }
+.ly-face::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(115deg, transparent 30%, rgba(255,255,255,.06) 45%, transparent 60%); }
+.ly-back { transform: rotateY(180deg); }
+.ly-slot { position: absolute; top: 12px; left: 50%; width: 74px; height: 9px; margin-left: -37px; border-radius: 6px; background: #0b0b0b; box-shadow: inset 0 1px 2px rgba(0,0,0,.8); z-index: 3; }
+.ly-head { position: relative; height: 112px; padding: 34px 20px 0; display: flex; justify-content: space-between; align-items: flex-start;
+  background: repeating-linear-gradient(135deg, rgba(255,255,255,.07) 0 6px, transparent 6px 14px), linear-gradient(120deg, var(--ly-orange) 0%, var(--ly-orange-2) 100%);
+  font: 500 11px "Geist Mono", ui-monospace, monospace; letter-spacing: .18em; color: #fff4ea; }
+.ly-photo { position: absolute; left: 50%; top: 62px; width: 116px; height: 145px; margin-left: -58px; border-radius: 22px; overflow: hidden; border: 4px solid #151515; outline: 2px solid var(--ly-orange); background: var(--ly-orange); z-index: 2; }
+.ly-photo img { width: 100%; height: 100%; object-fit: cover; display: block; pointer-events: none; }
+.ly-who { position: absolute; left: 0; right: 0; top: 220px; text-align: center; padding: 0 18px; }
+.ly-who .ly-name { margin: 0; font-size: 25px; line-height: 1.2; font-weight: 600; letter-spacing: -.02em; color: var(--ly-ink); }
+.ly-who .ly-role { margin: 6px 0 0; font-size: 15px; color: var(--ly-muted); }
+.ly-tag { display: inline-block; margin-top: 12px; font-size: 12px; padding: 4px 12px; border-radius: 999px; border: 1px solid #3a3a3a; color: #cfc7c0; }
+.ly-foot { position: absolute; left: 20px; right: 20px; bottom: 20px; display: flex; justify-content: space-between; align-items: flex-end; }
+.ly-foot small { display: block; font: 500 10px "Geist Mono", ui-monospace, monospace; letter-spacing: .2em; color: #8f8780; margin-bottom: 8px; }
+.ly-bars { display: flex; gap: 2px; height: 30px; align-items: stretch; }
+.ly-bars i { display: block; background: #e9e3dc; }
+.ly-flip { width: 44px; height: 44px; border-radius: 50%; border: 1px solid #3a3a3a; background: #1e1e1e; color: #d9d2cb; display: grid; place-items: center; cursor: pointer; padding: 0; transition: transform 160ms cubic-bezier(.23,1,.32,1), border-color 160ms; }
+.ly-flip:active { transform: scale(.94); }
+.ly-flip:focus-visible { outline: 2px solid var(--ly-orange); outline-offset: 3px; }
+@media (hover: hover) and (pointer: fine) { .ly-flip:hover { border-color: var(--ly-orange); } }
+.ly-backin { position: absolute; inset: 0; padding: 40px 22px 22px; display: flex; flex-direction: column; }
+.ly-brand { display: flex; align-items: center; gap: 10px; font-weight: 600; font-size: 16px; }
+.ly-brand img { width: 30px; height: auto; }
+.ly-label { margin: 24px 0 4px; font: 500 11px "Geist Mono", ui-monospace, monospace; letter-spacing: .2em; color: #8f8780; }
+.ly-links { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 4px; }
+.ly-links a { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 12px; color: var(--ly-ink); text-decoration: none; font-size: 14px; border: 1px solid #2c2c2c; background: #1d1d1d; transition: border-color 160ms, background-color 160ms; }
+@media (hover: hover) and (pointer: fine) { .ly-links a:hover { border-color: var(--ly-orange); background: #232323; } }
+.ly-links a:focus-visible { outline: 2px solid var(--ly-orange); outline-offset: 2px; }
+.ly-links svg { flex: none; color: var(--ly-orange); }
+.ly-hint { position: absolute; left: 0; right: 0; bottom: 0; margin: 0; text-align: center; font-size: 13px; color: var(--ly-hint, #8a817a); pointer-events: none; }
